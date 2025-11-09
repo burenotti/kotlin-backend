@@ -1,0 +1,20 @@
+ktor:
+  application:
+    modules:
+      - ru.mirea.ApplicationKt.module
+  deployment:
+    port: 8080
+
+jwt:
+  secret: "your-secret-key-change-this-in-production"
+  issuer: "http://localhost:8080"
+  audience: "twitter-clone-users"
+  realm: "twitter-clone"
+  expiresIn: 21600000  # 6 hours in milliseconds
+
+storage:
+  driverClassName: "org.postgresql.Driver"
+  jdbcURL: "jdbc:postgresql://localhost:5432/twitter_clone"
+  user: "postgres"
+  password: "postgres"
+  maxPoolSize: 10

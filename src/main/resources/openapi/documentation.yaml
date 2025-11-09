@@ -1,0 +1,397 @@
+openapi: "3.0.3"
+info:
+  title: "Twitter Clone API"
+  description: "REST API для аналога Twitter"
+  version: "1.0.0"
+servers:
+  - url: "http://localhost:8080"
+    description: "Local server"
+
+paths:
+  /:
+    get:
+      summary: "Root endpoint"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            text/plain:
+              schema:
+                type: "string"
+
+  /auth/register:
+    post:
+      summary: "Регистрация пользователя"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterRequest"
+      responses:
+        "201":
+          description: "Created"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserInfoResponse"
+        "400":
+          description: "Bad Request"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/login:
+    post:
+      summary: "Вход пользователя"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoginResponse"
+        "401":
+          description: "Unauthorized"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/me:
+    get:
+      summary: "Получить информацию о текущем пользователе"
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserInfoResponse"
+        "401":
+          description: "Unauthorized"
+        "404":
+          description: "Not Found"
+
+  /tweets:
+    post:
+      summary: "Создать твит"
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTweetRequest"
+      responses:
+        "201":
+          description: "Created"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TweetResponse"
+        "400":
+          description: "Bad Request"
+
+  /tweets/{id}:
+    delete:
+      summary: "Удалить твит"
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+        "404":
+          description: "Not Found"
+
+  /tweets/user/{handle}:
+    get:
+      summary: "Получить твиты пользователя"
+      parameters:
+        - name: handle
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TweetListResponse"
+
+  /users/search:
+    get:
+      summary: "Поиск пользователей"
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserListResponse"
+
+  /users/{handle}:
+    get:
+      summary: "Получить информацию о пользователе по handle"
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: handle
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfileResponse"
+        "401":
+          description: "Unauthorized"
+        "404":
+          description: "Not Found"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /subscriptions:
+    post:
+      summary: "Подписаться на пользователя"
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubscriptionRequest"
+      responses:
+        "201":
+          description: "Created"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SubscriptionResponse"
+        "400":
+          description: "Bad Request"
+
+    delete:
+      summary: "Отписаться от пользователя"
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubscriptionRequest"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+        "404":
+          description: "Not Found"
+
+  /feed:
+    get:
+      summary: "Получить ленту твитов"
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: offset
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 0
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TweetListResponse"
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    RegisterRequest:
+      type: object
+      required:
+        - handle
+        - email
+        - password
+      properties:
+        handle:
+          type: string
+        email:
+          type: string
+        password:
+          type: string
+
+    LoginRequest:
+      type: object
+      required:
+        - handle
+        - password
+      properties:
+        handle:
+          type: string
+        password:
+          type: string
+
+    LoginResponse:
+      type: object
+      properties:
+        token:
+          type: string
+
+    UserInfoResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+        handle:
+          type: string
+        email:
+          type: string
+        createdAt:
+          type: string
+
+    CreateTweetRequest:
+      type: object
+      required:
+        - text
+      properties:
+        text:
+          type: string
+          maxLength: 255
+
+    TweetResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        userHandle:
+          type: string
+        text:
+          type: string
+        createdAt:
+          type: string
+
+    TweetListResponse:
+      type: object
+      properties:
+        tweets:
+          type: array
+          items:
+            $ref: "#/components/schemas/TweetResponse"
+        total:
+          type: integer
+
+    UserSearchResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+        handle:
+          type: string
+
+    UserListResponse:
+      type: object
+      properties:
+        users:
+          type: array
+          items:
+            $ref: "#/components/schemas/UserSearchResponse"
+
+    UserProfileResponse:
+      type: object
+      properties:
+        handle:
+          type: string
+        createdAt:
+          type: string
+        isSubscribed:
+          type: boolean
+
+    SubscriptionRequest:
+      type: object
+      required:
+        - handle
+      properties:
+        handle:
+          type: string
+
+    SubscriptionResponse:
+      type: object
+      properties:
+        subscriberId:
+          type: integer
+        subscribedToId:
+          type: integer
+        subscribedToHandle:
+          type: string
+        createdAt:
+          type: string
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+
+    SuccessResponse:
+      type: object
+      properties:
+        message:
+          type: string
